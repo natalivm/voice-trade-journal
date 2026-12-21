@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Trade Journal</title>
+<meta name="theme-color" content="#0e0f13">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Overlay-only mode (index.html?hud): the popup fallback for browsers without
+     an always-on-top window. It renders just the stream overlay. -->
+<div id="hudRoot" hidden></div>
+
+<div id="app">
+  <header class="top">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Trade Journal</div>
+    <button id="micBtn" class="mic" type="button" aria-pressed="false" title="Toggle microphone (M)">
+      <span class="mic-dot" aria-hidden="true"></span><span id="micLabel">Start listening</span>
+    </button>
+    <div class="heard" aria-live="polite">
+      <span id="micState" class="mic-state">Mic off</span>
+      <span id="interim" class="interim"></span>
+    </div>
+    <button id="hudBtn" class="btn" type="button" title="Open the always-on-top stream overlay">Stream overlay</button>
+    <button id="installBtn" class="btn" type="button" title="Install as a desktop app">Install app</button>
+    <button id="settingsBtn" class="btn ghost" type="button" aria-label="Settings">Settings</button>
+  </header>
+
+  <form id="cmdForm" class="cmd" autocomplete="off">
+    <input id="cmdInput" type="text" spellcheck="false"
+      placeholder="Type or say:  buy AMD call 0DTE at 2.50   ·   sell at 5   ·   undo">
+    <button class="btn primary" type="submit">Log</button>
+  </form>
+
+  <section class="open" aria-labelledby="openTitle">
+    <h2 id="openTitle" class="section-title">Open positions</h2>
+    <div id="openList" class="open-list"></div>
+  </section>
+
+  <section class="journal">
+    <div class="toolbar">
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="day" class="tab">Day</button>
+        <button role="tab" data-tab="week" class="tab">Week</button>
+        <button role="tab" data-tab="month" class="tab">Month</button>
+      </div>
+      <div class="nav">
+        <button id="prevBtn" class="btn ghost icon" type="button" aria-label="Previous">‹</button>
+        <span id="rangeLabel" class="range-label"></span>
+        <button id="nextBtn" class="btn ghost icon" type="button" aria-label="Next">›</button>
+        <button id="todayBtn" class="btn ghost" type="button">Today</button>
+      </div>
+    </div>
+    <div id="view"></div>
+  </section>
+
+  <details class="help">
+    <summary>Voice commands</summary>
+    <div class="help-grid">
+      <div>
+        <h3>Open</h3>
+        <p><kbd>buy AMD call 0DTE at 2.50</kbd></p>
+        <p><kbd>buy 2 NVDA 135 puts at 1.10</kbd></p>
+        <p><kbd>buy SPY 590c 1DTE at 0.85</kbd></p>
+        <p><kbd>buy 1 more at 1.80</kbd> <span class="muted">adds to the latest open</span></p>
+      </div>
+      <div>
+        <h3>Close</h3>
+        <p><kbd>sell at 5.00</kbd> <span class="muted">closes the latest open</span></p>
+        <p><kbd>sell AMD at 5</kbd> <span class="muted">picks by ticker</span></p>
+        <p><kbd>sell 1 at 4.20</kbd> · <kbd>sell half at 4</kbd> · <kbd>trim at 4</kbd></p>
+        <p><kbd>stopped out at 1.20</kbd> · <kbd>take profit at 6</kbd></p>
+      </div>
+      <div>
+        <h3>Fix &amp; annotate</h3>
+        <p><kbd>undo</kbd> · <kbd>scratch that</kbd></p>
+        <p><kbd>note chased the breakout</kbd> <span class="muted">on the latest trade</span></p>
+        <p><kbd>stop listening</kbd></p>
+        <p class="muted">With the wake word on, start each command with it:
+          <kbd>journal buy AMD call at 2.50</kbd>. You can also pause after the wake word.</p>
+      </div>
+      <div>
+        <h3>Keys</h3>
+        <p><kbd>M</kbd> mic on/off · <kbd>/</kbd> type a command · <kbd>Ctrl Z</kbd> undo</p>
+        <p class="muted">Prices: "two fifty", "2 50" and "250" all mean $2.50 for an option
+          (a 3–4 digit price without a decimal is read as cents and flagged for you to check).</p>
+      </div>
+    </div>
+  </details>
+</div>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+
+<dialog id="settingsDlg" class="dlg">
+  <form method="dialog" id="settingsForm">
+    <h2>Settings</h2>
+
+    <fieldset>
+      <legend>Voice</legend>
+      <label class="row"><input type="checkbox" name="wakeOn"> Require a wake word before each command</label>
+      <label class="row">Wake word <input type="text" name="wakeWord" size="16">
+        <span class="muted">comma-separate variants, e.g. <em>journal, general</em></span></label>
+      <p class="muted small">Keep it on while streaming — otherwise anything you say to chat with a price in it can be logged.</p>
+      <label class="row">Language
+        <select name="lang">
+          <option value="en-US">English (US)</option><option value="en-GB">English (UK)</option>
+          <option value="en-CA">English (Canada)</option><option value="en-AU">English (Australia)</option>
+          <option value="en-IN">English (India)</option>
+        </select>
+      </label>
+      <label class="row">Confirmation
+        <select name="feedback">
+          <option value="chime">Chime</option><option value="voice">Spoken</option><option value="off">Silent</option>
+        </select>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Trading</legend>
+      <label class="row">Default contracts <input type="number" name="defaultQty" min="1" step="1" class="num"></label>
+      <label class="row">Fee per contract, $ <input type="number" name="feePerContract" min="0" step="0.01" class="num"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Stream overlay</legend>
+      <label class="row">Layout
+        <select name="hudLayout"><option value="card">Card — corner panel</option><option value="strip">Strip — one line</option></select>
+      </label>
+      <label class="row">Size
+        <select name="hudSize"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select>
+      </label>
+      <label class="row">Show P&amp;L as
+        <select name="hudMoney"><option value="both">$ and %</option><option value="usd">$ only</option><option value="pct">% only</option></select>
+      </label>
+      <label class="row"><input type="checkbox" name="hudHideSize"> Hide contract count from viewers</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Ticker names</legend>
+      <p class="muted small">If a ticker keeps being heard wrong, map what it hears to the symbol, one per line.</p>
+      <textarea name="aliases" rows="4" placeholder="rocket lab = RKLB&#10;a m d = AMD"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>Data</legend>
+      <p class="muted small">Everything is stored in this browser only. Back it up now and then.</p>
+      <div class="btn-row">
+        <button type="button" class="btn" id="exportCsv">Export CSV</button>
+        <button type="button" class="btn" id="exportJson">Back up (JSON)</button>
+        <label class="btn">Restore…<input type="file" id="importJson" accept="application/json,.json" hidden></label>
+        <button type="button" class="btn danger" id="eraseAll">Erase all</button>
+      </div>
+    </fieldset>
+
+    <div class="dlg-actions">
+      <button class="btn primary" value="save">Save</button>
+      <button class="btn ghost" value="cancel" formnovalidate>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="editDlg" class="dlg">
+  <form method="dialog" id="editForm">
+    <h2>Edit trade</h2>
+    <div class="grid2">
+      <label>Ticker <input name="symbol" type="text" required></label>
+      <label>Type
+        <select name="type"><option value="call">Call</option><option value="put">Put</option><option value="stock">Shares</option></select>
+      </label>
+      <label>Strike <input name="strike" type="number" step="0.5" class="num"></label>
+      <label>Expiry <input name="expiry" type="date"></label>
+      <label>Side
+        <select name="side"><option value="long">Long (bought)</option><option value="short">Short (sold to open)</option></select>
+      </label>
+    </div>
+    <h3>Fills</h3>
+    <table class="fills">
+      <thead><tr><th>Action</th><th>Qty</th><th>Price</th><th>Time</th><th></th></tr></thead>
+      <tbody id="fillRows"></tbody>
+    </table>
+    <label>Notes <span class="muted">(one per line)</span><textarea name="notes" rows="3"></textarea></label>
+    <div class="dlg-actions">
+      <button class="btn primary" value="save">Save</button>
+      <button class="btn ghost" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn danger push" type="button" id="deleteTrade">Delete trade</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="parser.js"></script>
+<script src="journal.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
