@@ -183,7 +183,8 @@ Plain HTML/CSS/JS with no build step and no dependencies.
 - `style.css` — app and overlay styles.
 - `sw.js` — service worker: installable, opens offline (bump `VERSION` when the file list changes).
 
-Hosted by GitHub Pages straight from `main` (root folder): a push is a release.
+Every push to `main` runs the tests, then `.github/workflows/deploy.yml` publishes the app to
+GitHub Pages (Settings → Pages → Source: **GitHub Actions**). A failing test blocks the deploy.
 
 ```bash
 node --test test/*.test.js

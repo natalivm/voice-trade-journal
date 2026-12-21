@@ -1,9 +1,12 @@
 # Voice Trade Journal
 
 Static web app (PWA) for logging options trades by voice, with an always-on-top
-stream overlay. Plain HTML/CSS/JS, no build step, no dependencies. GitHub Pages
-serves `main` from the repository root, so every push to `main` is a release:
-https://natalivm.github.io/voice-trade-journal/
+stream overlay. Plain HTML/CSS/JS, no dependencies. Every push to `main` is a
+release: `.github/workflows/deploy.yml` runs the tests, copies the browser files
+into `dist/`, stamps `sw.js`'s cache name with the commit, and deploys to
+GitHub Pages (Source: GitHub Actions). https://natalivm.github.io/voice-trade-journal/
+A new browser-side file must be added to that workflow's `cp` line AND to
+`SHELL` in `sw.js`, or the live app will 404 on it.
 
 - `parser.js` / `journal.js` are pure UMD modules (browser global + `require`).
   Keep them DOM-free, so `node --test test/*.test.js` covers the parsing and the money.
