@@ -150,6 +150,11 @@ test('wake word', () => {
   assert.equal(P('Journal', o).kind, 'wake');
   assert.equal(P('so yeah Journal, sell at 5', o).price, 5);
   assert.equal(P('journal undo', o).kind, 'undo');
+  // "log" — what people actually say
+  const l = P('log buy amd call at 2.50', { wakeWord: 'log' });
+  assert.deepEqual([l.kind, l.symbol, l.type, l.price], ['trade', 'AMD', 'call', 2.5]);
+  assert.equal(P('Log, sell at $5.', { wakeWord: 'log' }).price, 5);
+  assert.equal(P('I logged into my broker', { wakeWord: 'log' }).kind, 'none');
 });
 
 test('other commands', () => {

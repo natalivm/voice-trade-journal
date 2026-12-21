@@ -7,7 +7,7 @@
   const KEY_STATE = 'vtj.state.v1';
   const KEY_SET = 'vtj.settings.v1';
   const DEFAULTS = {
-    wakeOn: true, wakeWord: 'journal', lang: 'en-US', feedback: 'chime',
+    wakeOn: true, wakeWord: 'log, journal', lang: 'en-US', feedback: 'chime',
     defaultQty: 1, feePerContract: 0,
     hudLayout: 'card', hudSize: 'm', hudMoney: 'both', hudHideSize: false,
     aliases: '',
@@ -31,6 +31,8 @@
 
   let state = load(KEY_STATE) || J.emptyState();
   let settings = Object.assign({}, DEFAULTS, load(KEY_SET) || {});
+  // v1 shipped with "journal" alone; people say "log buy …", so add it.
+  if (String(settings.wakeWord).trim().toLowerCase() === 'journal') settings.wakeWord = DEFAULTS.wakeWord;
   const view = { tab: 'day', anchor: J.dayKey(Date.now()) };
   const HUD_ONLY = /[?&]hud\b/.test(location.search);
   // index.html?hud=strip / ?hud=card pins that overlay window's layout.
@@ -457,6 +459,7 @@
   let armedUntil = 0;
   let quietUntil = 0;
   let lastFinal = { text: '', at: 0 };
+  let lastHint = 0;
   let restarts = [];
 
   function toggleMic() { if (wantOn) micStop(); else micStart(); }
@@ -561,7 +564,18 @@
       if (!best || RANK[r.kind] > RANK[best.kind]) best = r;
       if (best.kind === 'trade' && (best.symbol || best.verb === 'sell')) break;
     }
-    if (!best || best.kind === 'none') return; // chatter
+    if (!best || best.kind === 'none') {
+      // A complete trade said WITHOUT the wake word: don't log it (it may be
+      // chatter), but say why nothing happened instead of staying silent.
+      if (needWake) {
+        const bare = parseAlt(alts[0], false);
+        if (bare.kind === 'trade' && bare.price && now - lastHint > 20000) {
+          lastHint = now;
+          toast(`Heard a trade but no wake word, so nothing was logged. Start with “${wakeWords()[0]}”: ${wakeWords()[0]} ${alts[0]}`, 'warn', { heard: alts[0], ttl: 9000 });
+        }
+      }
+      return; // chatter
+    }
     if (best.kind === 'wake') {
       armedUntil = now + 6000;
       setMicState('Listening for a command…');

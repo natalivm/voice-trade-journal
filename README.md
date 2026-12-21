@@ -32,25 +32,25 @@ to open it in an app window without installing.
 
 ## Talking to it
 
-Start each command with the **wake word** — `journal` by default — so nothing
+Start each command with the **wake word** — `log` (or `journal`) — so nothing
 you say to chat gets logged by accident:
 
 | You say | It logs |
 |---|---|
-| `journal buy AMD call 0DTE at 2.50` | opens 1 AMD 0DTE call @ $2.50 |
-| `journal buy 2 NVDA 135 puts at 1.10` | 2 contracts, strike 135 |
-| `journal buy SPY 590c 1DTE at 0.85` | `590c` / `590p` shorthand works |
-| `journal sell at 5` | closes the latest open position → **+$250** |
-| `journal sell AMD at 5` | closes the AMD one when several are open |
-| `journal sell 1 at 4.20` · `sell half at 4` · `trim at 4` | partial close |
-| `journal stopped out at 1.20` · `take profit at 6` | same as sell |
-| `journal buy 1 more at 1.80` | adds to the latest position, averaging the entry |
-| `journal sell to open SPY put at 1.50` … `buy to close at 0.50` | short premium |
-| `journal undo` · `scratch that` | removes the last thing logged |
-| `journal note waited for the reclaim` | note on the latest trade |
-| `journal stop listening` | mic off |
+| `log buy AMD call 0DTE at 2.50` | opens 1 AMD 0DTE call @ $2.50 |
+| `log buy 2 NVDA 135 puts at 1.10` | 2 contracts, strike 135 |
+| `log buy SPY 590c 1DTE at 0.85` | `590c` / `590p` shorthand works |
+| `log sell at 5` | closes the latest open position → **+$250** |
+| `log sell AMD at 5` | closes the AMD one when several are open |
+| `log sell 1 at 4.20` · `sell half at 4` · `trim at 4` | partial close |
+| `log stopped out at 1.20` · `take profit at 6` | same as sell |
+| `log buy 1 more at 1.80` | adds to the latest position, averaging the entry |
+| `log sell to open SPY put at 1.50` … `buy to close at 0.50` | short premium |
+| `log undo` · `scratch that` | removes the last thing logged |
+| `log note waited for the reclaim` | note on the latest trade |
+| `log stop listening` | mic off |
 
-You can also pause after the wake word: say `journal`, hear the short tone,
+You can also pause after the wake word: say `log`, hear the short tone,
 then the command. Typing a command into the box at the top works exactly the
 same, without the wake word.
 
