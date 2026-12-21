@@ -228,8 +228,10 @@
 
   /**
    * Read a price starting at index `i`. Returns {value, used, inferred} or null.
-   * `option` enables the "250 means 2.50" rule: option premiums over $100 are
-   * rare, while engines often print "two fifty" as 250.
+   * `option` enables the "250 means 2.50" rule: engines print "two fifty" as
+   * 250, and an option premium is rarely over $10. Three digits is the normal
+   * case and is not flagged; four digits ("1250" = $12.50) is over $10, so it
+   * is kept but flagged for a check.
    */
   function readPrice(toks, i, option) {
     const nums = [];
@@ -261,7 +263,7 @@
     }
     const used = a.idx - i + 1 + (toks[a.idx + 1] && /^(dollars?|bucks?)$/.test(toks[a.idx + 1].t) ? 1 : 0);
     if (option && /^\d{3,4}$/.test(a.s) && !dollars) {
-      return { value: a.v / 100, used, inferred: true };
+      return { value: a.v / 100, used, inferred: a.s.length === 4 };
     }
     return { value: a.v, used, inferred: false };
   }

@@ -21,3 +21,13 @@ A new browser-side file must be added to that workflow's `cp` line AND to
 - `sw.js` is network-first. Bump its `VERSION` when the precached file list
   changes. Users' trades live in localStorage for this origin, so never change the
   storage keys (`vtj.state.v1`, `vtj.settings.v1`) without a migration.
+- Layout: the app window is a narrow **dock** for the screen edge (the chart keeps
+  the middle); the journal opens as `index.html#journal` in its own window, or sits
+  beside the dock when the window is wider than 980 px. Windows talk over a
+  `BroadcastChannel('vtj')`: alerts to a `?hud` popup, the hotkey from the journal
+  window to the dock's mic.
+- `fonts/SpaceGrotesk.woff2` is a Latin subset of the FULL font from github.com/google/fonts
+  (the Google Fonts CSS copy drops the `zero` feature, and without it 0 and O are the
+  same shape — "0DTE" read "ODTE"). Rebuild with
+  `pyftsubset 'SpaceGrotesk[wght].ttf' --flavor=woff2 --layout-features='*' --unicodes=…`
+  (needs `fonttools` and `brotli`), keeping `--layout-features='*'`.

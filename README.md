@@ -3,7 +3,7 @@
 Say your trades out loud while you trade. The journal logs each fill, closes the
 position when you sell, works out the P&L, and keeps your win/loss record by
 day, week and month. A small always-on-top overlay shows today's numbers to
-your stream.
+your stream, with a daily goal bar and animated WIN / LOSS alerts.
 
 Everything runs in the browser and is stored on your own computer. There is no
 server and no account.
@@ -18,14 +18,31 @@ recognition and the always-on-top overlay window.
 ### Install it as a desktop app
 
 1. Open the link above in Chrome or Edge.
-2. Click **Install app** in the journal's header, or the install icon at the
-   right end of the address bar.
+2. Click the **install** button (the ⤓ arrow at the top of the panel), or the
+   install icon at the right end of the address bar.
 3. It opens in its own window, with no tabs or address bar, and gets an icon in your
    Dock (Mac) or Start menu and taskbar (Windows). From then on, launch it like
    any other app. It updates itself whenever you open it online.
 
-The first time you click **Start listening** (or press `M`), allow the
+The first time you tap the mic orb (or press `Space` or `M`), allow the
 microphone. Because the app has a web address, the browser remembers that choice.
+
+## Where it sits on your screen
+
+Streamers keep the chart in the middle and the controls off to the side: a panel
+at the screen edge, an OBS dock, or a second monitor. The viewers get a small
+overlay in a corner. The app follows that:
+
+- **The dock** is the app window itself: a slim panel (420 px wide) with the mic,
+  today's P&L, the goal bar, open positions and today's trades. The installed app
+  **snaps to the right edge of the screen** the first time it opens; the ▯ button at
+  the top moves it to the other edge. On a second monitor, just put it there.
+  Any window under ~980 px wide shows the dock layout, so you can also drag it
+  narrow yourself.
+- **The journal** (day / week / month) opens in its own window from the
+  **Journal** button. In a wide window it sits beside the dock instead.
+- **The stream overlay** is a separate always-on-top window for viewers (below).
+  You don't need to show the dock on stream.
 
 `open-mac.command` and `open-windows.bat` do the same as the link: double-click
 to open it in an app window without installing.
@@ -33,7 +50,10 @@ to open it in an app window without installing.
 ## Talking to it
 
 Start each command with the **wake word** — `log` (or `journal`) — so nothing
-you say to chat gets logged by accident:
+you say to chat gets logged by accident. Or **press `Space`, then just say the
+trade**: the orb turns amber for 8 seconds and the next thing you say is taken as
+a command, no wake word needed (`Esc` cancels; Settings → Hotkey picks another
+key such as F8):
 
 | You say | It logs |
 |---|---|
@@ -60,8 +80,12 @@ without it is acted on at all. Every logged trade shows a note with an **Undo**
 button and plays a tone (or speaks it back, if you choose that in Settings).
 
 **Prices.** Speech engines write "two fifty" as `2.50`, `2:50`, `2 50` or
-`250`. All of them become $2.50. A 3–4 digit option price with no decimal point
-(`250`) is read as cents and flagged in orange so you can check it.
+`250`. All of them become **$2.50** — for options a 3-digit number is always read
+as dollars and cents (`250` = $2.50, `125` = $1.25), since a contract is rarely over
+$10. A 4-digit one (`1250` = $12.50) is over $10, so it is logged but flagged in
+orange to check. Under a dollar, say `point 25` or `25 cents` ($0.25); a bare `25`
+means $25. Say `dollars` to mean dollars (`250 dollars`). Shares are never
+converted.
 
 **Tickers.** Company names work (`Nvidia`, `Tesla`, `triple Q`, `spy`…). If one
 keeps being heard wrong, add it under Settings → Ticker names, e.g.
@@ -80,7 +104,11 @@ ticker, strike, expiry, fills or notes, or to delete it.
 - **Day / Week / Month** tabs: stat tiles (net P&L, win rate, average win and loss,
   profit factor, expectancy), the trade list, a daily P&L chart for the week, and
   a month calendar with weekly totals. Click a day to open it.
-- Wins are teal and losses red, and every number also has a +/− sign and ▲/▼, so
+- **Daily goal and max loss** (Settings → Day, default $500 / $300): one bar
+  from −max loss to +goal. It glows at the goal, and at the max loss the dock
+  shows a red "call it a day" banner.
+- **Streak**: 🔥 for two or more wins in a row today, ❄ for losses.
+- Wins are teal and losses pink-red, and every number also has a +/− sign and ▲/▼, so
   the colours still read for colour-blind viewers.
 
 ## Stream overlay
@@ -92,10 +120,16 @@ strip, S/M/L). Viewers don't see them unless your mouse is over the window.
 
 Two layouts:
 
-- **Card** — a corner panel: today's P&L as the headline, W/L and win rate with a
-  ▲▼ streak, the open position, the last three trades, and the week total.
-- **Strip** — one line: Today · W/L · Open · Week (· Last, if there is room).
+- **Card** — a corner panel: today's P&L as the headline, the goal bar, W/L, win
+  rate and streak, the open position with a live timer, the last two trades, and
+  the week total.
+- **Strip** — one line: Today · W/L · Goal · Open (· Week · Last, if there is room).
   Segments that don't fit drop out whole, least important first.
+
+**Alerts.** Every trade pops a 3-second animation over the overlay (and the
+dock's Today card): **WIN** with confetti, **LOSS** with a shake, **NEW TRADE** with
+the contract. Turn them off in Settings → Look & stream overlay. The theme there
+(neon violet, electric blue, gold rush) recolours the app and the overlay.
 
 ### Size and placement for viewers
 
@@ -103,16 +137,16 @@ The presets are sized for a **1920×1080 stream canvas**:
 
 | Preset | Window | Share of the frame | Headline / body text in the stream |
 |---|---|---|---|
-| Card S | 300×260 | 16% × 24% | 38 px / 16 px |
-| **Card M** (default) | **380×330** | **20% × 31%** | **49 px / 20 px** |
-| Card L | 480×420 | 25% × 39% | 62 px / 25 px |
+| Card S | 300×276 | 16% × 26% | 36 px / 14 px |
+| **Card M** (default) | **380×350** | **20% × 32%** | **46 px / 18 px** |
+| Card L | 480×442 | 25% × 41% | 58 px / 23 px |
 | Strip S | 720×72 | 38% × 7% | 22 px / 17 px |
 | **Strip M** | **960×96** | **50% × 9%** | **30 px / 22 px** |
 | Strip L | 1280×124 | 67% × 11% | 38 px / 28 px |
 
 Why those numbers: most viewers watch a 1080p stream scaled down, on a laptop
 or phone. The headline needs to be about 40 px or more in the 1080p frame to be
-read at a glance, and body text about 20 px. Below roughly 16 px it blurs on a
+read at a glance, and body text about 18–20 px. Below roughly 16 px it blurs on a
 phone. Card M and Strip M are the smallest sizes that meet both.
 
 **Which one:** use the **strip** when the chart is the show; it costs 9% of the
@@ -163,14 +197,17 @@ journal. Opening the app in a different browser starts an empty journal.
 - **Voice needs Chrome or Edge and an internet connection.** Their speech
   recognition is a cloud service: Chrome sends the audio to Google, Edge to
   Microsoft. Firefox has no speech recognition, so only typed commands work there.
-- **Keep the main journal window open.** It can sit behind other windows, but
+- **Keep the dock window open.** It can sit behind other windows, but
   closing it closes the overlay and stops the mic. If you minimise it, some
   browser versions pause the mic.
 - Your journal is stored by the browser for the web address it was opened from.
   Always open it the same way (the link, the launchers or the installed app all use
   the same address). Opening `index.html` as a local file starts a separate, empty journal.
-- There is no global hotkey: browsers can't listen to keys while another app has
-  focus. Voice is the hands-free path.
+- **The hotkey works only while the dock, the journal or the overlay window is
+  focused.** Browsers can't listen to keys while another app (your broker) has
+  focus — there, say "log …" instead.
+- **Moving the window**: browsers let an installed app move and resize itself, but
+  not a browser tab. If the dock button can't move the window, drag it to the edge.
 - 1DTE/2DTE count weekdays only; market holidays are not skipped.
 
 ## Development
@@ -181,6 +218,8 @@ Plain HTML/CSS/JS with no build step and no dependencies.
 - `journal.js` — the ledger: fills, P&L, undo, stats, CSV. Pure, unit-tested.
 - `app.js` — UI, speech loop, storage and the overlay window.
 - `style.css` — app and overlay styles.
+- `fonts/` — Space Grotesk (SIL Open Font License, `fonts/OFL.txt`), self-hosted so
+  the app works offline.
 - `sw.js` — service worker: installable, opens offline (bump `VERSION` when the file list changes).
 
 Every push to `main` runs the tests, then `.github/workflows/deploy.yml` publishes the app to

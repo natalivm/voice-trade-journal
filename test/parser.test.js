@@ -45,10 +45,18 @@ test('ways a speech engine writes the same command', () => {
   }
 });
 
-test('"250" for an option is read as 2.50 and flagged', () => {
+test('"250" for an option is read as 2.50 — the normal case, not flagged', () => {
   const r = trade('buy AMD call at 250');
   assert.equal(r.price, 2.5);
-  assert.equal(r.priceInferred, true);
+  assert.equal(r.priceInferred, false);
+  assert.equal(trade('sell at 500').price, 5);
+  assert.equal(trade('buy SPY 590 call at 125').price, 1.25);
+  // Four digits is over $10: still read as cents, but flagged for a check.
+  const big = trade('buy SPX call at 1250');
+  assert.equal(big.price, 12.5);
+  assert.equal(big.priceInferred, true);
+  // Said as dollars, it is dollars.
+  assert.equal(trade('buy AMD call at 250 dollars').price, 250);
   const st = trade('buy AMD shares at 250');
   assert.equal(st.price, 250);
   assert.equal(st.type, 'stock');

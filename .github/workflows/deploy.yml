@@ -36,6 +36,7 @@ jobs:
           mkdir dist
           cp index.html style.css parser.js journal.js app.js manifest.webmanifest \
              icon.svg icon-192.png icon-512.png dist/
+          cp -r fonts dist/
           # Stamp the service-worker cache with the commit, so every deploy
           # replaces the installed app's cached files.
           sed "s/'vtj-v[0-9]*'/'vtj-$(git rev-parse --short HEAD)'/" sw.js > dist/sw.js

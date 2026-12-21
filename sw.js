@@ -6,7 +6,7 @@
  *
  * Bump VERSION when you change the list below.
  */
-const VERSION = 'vtj-v1';
+const VERSION = 'vtj-v2';
 const SHELL = [
   './',
   './index.html',
@@ -18,6 +18,7 @@ const SHELL = [
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
+  './fonts/SpaceGrotesk.woff2',
 ];
 
 self.addEventListener('install', (event) => {
